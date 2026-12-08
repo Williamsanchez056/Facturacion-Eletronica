@@ -1,3 +1,4 @@
+using BlazorBootstrap;
 using FacturacionElectronica.Application.Security;
 using FacturacionElectronica.Infrastructure.Persistence;
 using FacturacionElectronica.Infrastructure.Security;
@@ -53,6 +54,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddBlazorBootstrap();
 builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddAuthorization(options =>
