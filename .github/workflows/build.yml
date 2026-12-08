@@ -1,4 +1,4 @@
-name: Build and test
+name: Build and validate .NET 11
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Restore and build .NET 11
+    name: Restore, build and validate EF model
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,3 +29,11 @@ jobs:
 
       - name: Build
         run: dotnet build FacturacionElectronica.sln --configuration Release --no-restore
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 11.0.0
+
+      - name: Validate SQL Server EF model
+        run: dotnet ef dbcontext info --project src/FacturacionElectronica.Infrastructure/FacturacionElectronica.Infrastructure.csproj --startup-project src/FacturacionElectronica.Web/FacturacionElectronica.Web.csproj
+        env:
+          ConnectionStrings__DefaultConnection: "Server=localhost;Database=FacturacionModelValidation;Integrated Security=True;Encrypt=False;TrustServerCertificate=True"

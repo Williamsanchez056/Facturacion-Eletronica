@@ -3,7 +3,7 @@
 ## Identidad y membresias
 ASP.NET Core Identity autentica usuarios. La tabla `UsuariosEmpresas` asocia una cuenta con una o varias empresas y asigna un rol independiente en cada membresia. Los roles globales se reservan para operaciones de plataforma; los permisos empresariales no se comparten entre companias.
 
-El claim `empresa_id` se genera en el servidor leyendo una membresia activa del usuario. No se debe aceptar el identificador del tenant desde formularios, query strings, cabeceras personalizadas del cliente ni parametros de ruta como autoridad.
+El claim `empresa_id` se genera en el servidor leyendo una membresia activa del usuario y verificando el estado de la empresa mediante una consulta explicita entre membresias y empresas. Ambos conjuntos ignoran sus filtros globales solo en esta consulta de autenticacion, porque todavia no existe un tenant seleccionado durante el inicio de sesion. No se debe aceptar el identificador del tenant desde formularios, query strings, cabeceras personalizadas del cliente ni parametros de ruta como autoridad.
 
 ## Defensa en profundidad
 1. **Identidad autenticada:** el principal debe provenir del mecanismo de autenticacion del servidor.

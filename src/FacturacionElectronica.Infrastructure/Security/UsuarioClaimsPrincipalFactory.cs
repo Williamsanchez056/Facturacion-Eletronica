@@ -22,16 +22,15 @@ public sealed class UsuarioClaimsPrincipalFactory(
     {
         var identity = await base.GenerateClaimsAsync(user);
 
-        var memberships = await dbContext.UsuariosEmpresas
-            .IgnoreQueryFilters()
-            .Where(membership =>
-                membership.UsuarioId == user.Id &&
-                membership.Activo &&
-                membership.Empresa != null &&
-                membership.Empresa.Estado == EstadoEmpresa.Activa)
-            .OrderBy(membership => membership.AsignadoUtc)
-            .ThenBy(membership => membership.EmpresaId)
-            .Select(membership => new
+        var memberships = await (
+            from membership in dbContext.UsuariosEmpresas.IgnoreQueryFilters()
+            join empresa in dbContext.Empresas.IgnoreQueryFilters()
+                on membership.EmpresaId equals empresa.Id
+            where membership.UsuarioId == user.Id &&
+                  membership.Activo &&
+                  empresa.Estado == EstadoEmpresa.Activa
+            orderby membership.AsignadoUtc, membership.EmpresaId
+            select new
             {
                 membership.EmpresaId,
                 membership.Rol
