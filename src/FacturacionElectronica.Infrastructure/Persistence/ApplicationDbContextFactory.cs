@@ -9,11 +9,6 @@ public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Ap
 {
     public ApplicationDbContext CreateDbContext(string[] args)
     {
-        var webProjectPath = Path.Combine(
-            Directory.GetCurrentDirectory(),
-            "src",
-            "FacturacionElectronica.Web");
-
         var configuration = new ConfigurationBuilder()
             .AddUserSecrets(typeof(ApplicationDbContextFactory).Assembly, optional: true)
             .Build();
