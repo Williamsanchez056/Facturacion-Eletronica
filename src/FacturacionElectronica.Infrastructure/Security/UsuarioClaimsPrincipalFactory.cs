@@ -29,6 +29,8 @@ public sealed class UsuarioClaimsPrincipalFactory(
                 membership.Activo &&
                 membership.Empresa != null &&
                 membership.Empresa.Estado == EstadoEmpresa.Activa)
+            .OrderBy(membership => membership.AsignadoUtc)
+            .ThenBy(membership => membership.EmpresaId)
             .Select(membership => new
             {
                 membership.EmpresaId,

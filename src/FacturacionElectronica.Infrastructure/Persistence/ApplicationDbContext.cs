@@ -41,16 +41,61 @@ public sealed class ApplicationDbContext(
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        InvalidarSesionesPorCambiosDeMembresia();
         ValidarAislamientoDeEmpresa();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    public override Task<int> SaveChangesAsync(
+    public override async Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default)
     {
+        await InvalidarSesionesPorCambiosDeMembresiaAsync(cancellationToken);
         ValidarAislamientoDeEmpresa();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void InvalidarSesionesPorCambiosDeMembresia()
+    {
+        var usuarioIds = ChangeTracker.Entries<UsuarioEmpresa>()
+            .Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .Select(entry => entry.Entity.UsuarioId)
+            .Distinct()
+            .ToArray();
+
+        foreach (var usuarioId in usuarioIds)
+        {
+            var usuario = Users.Local.FirstOrDefault(candidate => candidate.Id == usuarioId)
+                ?? Users.IgnoreQueryFilters().FirstOrDefault(candidate => candidate.Id == usuarioId);
+
+            if (usuario is not null)
+            {
+                usuario.SecurityStamp = Guid.NewGuid().ToString("N");
+            }
+        }
+    }
+
+    private async Task InvalidarSesionesPorCambiosDeMembresiaAsync(CancellationToken cancellationToken)
+    {
+        var usuarioIds = ChangeTracker.Entries<UsuarioEmpresa>()
+            .Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .Select(entry => entry.Entity.UsuarioId)
+            .Distinct()
+            .ToArray();
+
+        if (usuarioIds.Length == 0)
+        {
+            return;
+        }
+
+        var usuarios = await Users
+            .Where(usuario => usuarioIds.Contains(usuario.Id))
+            .ToListAsync(cancellationToken);
+
+        foreach (var usuario in usuarios)
+        {
+            usuario.SecurityStamp = Guid.NewGuid().ToString("N");
+        }
     }
 
     private void ValidarAislamientoDeEmpresa()
