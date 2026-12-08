@@ -3,6 +3,7 @@ namespace FacturacionElectronica.Domain.Entities;
 public sealed class DetalleFactura
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid EmpresaId { get; set; }
     public Guid FacturaId { get; set; }
     public Guid? ProductoId { get; set; }
     public string Descripcion { get; set; } = string.Empty;

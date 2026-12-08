@@ -5,6 +5,6 @@ namespace FacturacionElectronica.Infrastructure.Security;
 
 public sealed class UsuarioSistema : IdentityUser<Guid>
 {
-    public Guid? EmpresaId { get; set; }
-    public Empresa? Empresa { get; set; }
+    public Guid? EmpresaActivaId { get; set; }
+    public ICollection<UsuarioEmpresa> Empresas { get; set; } = new List<UsuarioEmpresa>();
 }

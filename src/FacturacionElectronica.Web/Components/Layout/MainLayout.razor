@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject FacturacionElectronica.Application.Abstractions.ICurrentTenant CurrentTenant
 
 <div class="app-shell">
     <aside class="sidebar">
@@ -34,6 +35,14 @@
                 <span class="nav-icon">⌁</span>
                 <span>Comprobantes e-CF</span>
             </a>
+            <a class="nav-link" href="/sucursales">
+                <span class="nav-icon">⌂</span>
+                <span>Sucursales</span>
+            </a>
+            <a class="nav-link" href="/usuarios">
+                <span class="nav-icon">♙</span>
+                <span>Usuarios y permisos</span>
+            </a>
             <a class="nav-link" href="/reportes">
                 <span class="nav-icon">▥</span>
                 <span>Reportes</span>
@@ -46,7 +55,7 @@
 
         <div class="sidebar-footer">
             <span class="status-dot"></span>
-            <span>Entorno de desarrollo</span>
+            <span>Plataforma multiempresa</span>
         </div>
     </aside>
 
@@ -56,9 +65,15 @@
                 <span class="eyebrow">PLATAFORMA DE FACTURACION</span>
                 <strong>Centro de operaciones</strong>
             </div>
-            <div class="topbar-user">
-                <span class="avatar">U</span>
-                <span>Usuario</span>
+            <div class="topbar-actions">
+                <span class="tenant-context">
+                    <span class="status-dot"></span>
+                    Contexto empresarial protegido
+                </span>
+                <div class="topbar-user">
+                    <span class="avatar">U</span>
+                    <span>Cuenta</span>
+                </div>
             </div>
         </header>
         <main class="page-content">
@@ -66,3 +81,10 @@
         </main>
     </div>
 </div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await CurrentTenant.InicializarAsync();
+    }
+}

@@ -1,8 +1,10 @@
 using BlazorBootstrap;
+using FacturacionElectronica.Application.Abstractions;
 using FacturacionElectronica.Application.Security;
 using FacturacionElectronica.Infrastructure.Persistence;
 using FacturacionElectronica.Infrastructure.Security;
 using FacturacionElectronica.Web.Components;
+using FacturacionElectronica.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +17,12 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException(
         "Falta ConnectionStrings:DefaultConnection. Configurala mediante User Secrets o una variable de entorno.");
 }
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<ICurrentTenant, BlazorCurrentTenant>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
@@ -38,6 +46,12 @@ builder.Services.AddIdentity<UsuarioSistema, RolSistema>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<UsuarioSistema>, UsuarioClaimsPrincipalFactory>();
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(5);
+});
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "__Host-Facturacion.Auth";
@@ -51,11 +65,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/acceso-denegado";
 });
 
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-
 builder.Services.AddBlazorBootstrap();
-builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddAuthorization(options =>
 {
@@ -90,6 +100,7 @@ app.Use(async (context, next) =>
 
 if (!app.Environment.IsDevelopment())
 {
+    app.UseExceptionHandler("/error");
     app.UseHsts();
 }
 

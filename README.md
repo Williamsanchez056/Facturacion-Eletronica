@@ -1,57 +1,56 @@
 # Facturacion Electronica
 
-Sistema de facturacion electronica para Republica Dominicana, construido con .NET 11, Blazor Web App y SQL Server.
+Plataforma SaaS de facturacion electronica para Republica Dominicana, construida con .NET 11, Blazor Web App, BlazorBootstrap y SQL Server.
 
-> **Estado:** estructura inicial en construccion. Esta version aun no emite e-CF ni esta certificada/autorizada por la DGII.
+> **Estado:** base tecnica multiempresa en desarrollo. No emite e-CF en produccion ni sustituye el proceso de autorizacion de la DGII.
 
-## Tecnologia
-- .NET 11 y ASP.NET Core.
+## Stack
+- .NET 11 / ASP.NET Core.
 - Blazor Web App con Interactive Server.
-- Entity Framework Core 11 y Microsoft SQL Server.
-- ASP.NET Core Identity con roles y cookies protegidas.
-- XML validado contra los XSD vigentes de la DGII.
+- BlazorBootstrap 4.1.0.
+- Entity Framework Core 11 y SQL Server.
+- ASP.NET Core Identity con membresias por empresa.
+- Filtros globales multi-tenant, validacion de escritura y claves foraneas compuestas.
 
-.NET 11 fue publicado el 10 de noviembre de 2026 y es STS con soporte hasta el 14 de noviembre de 2028. Se utiliza EF Core 11.0.0 y el proveedor oficial de SQL Server.
+## Arquitectura
+- `src/FacturacionElectronica.Domain`: entidades, estados y reglas.
+- `src/FacturacionElectronica.Application`: contratos y abstracciones.
+- `src/FacturacionElectronica.Infrastructure`: Identity, EF Core y SQL Server.
+- `src/FacturacionElectronica.Web`: interfaz Blazor y composicion de dependencias.
+- `docs/`: decisiones tecnicas, seguridad, datos y DGII.
 
-## Estructura
-- `src/FacturacionElectronica.Domain`: entidades y reglas del dominio.
-- `src/FacturacionElectronica.Application`: contratos y politicas.
-- `src/FacturacionElectronica.Infrastructure`: Identity, EF Core y persistencia SQL Server.
-- `src/FacturacionElectronica.Web`: interfaz Blazor y configuracion ASP.NET Core.
-- `docs/`: arquitectura, seguridad, base de datos e integracion DGII.
+## Multiempresa SaaS
+Una misma cuenta puede tener membresias en empresas distintas. El rol se asigna por membresia, no como permiso global. Al autenticarse, la aplicacion incorpora al principal un identificador de empresa seleccionado desde la tabla de membresias activas.
 
-## Requisitos
-1. .NET 11 SDK (11.0.100 o posterior compatible).
-2. SQL Server.
-3. Visual Studio 2026 o Visual Studio Code con soporte C#.
+Las tablas de negocio aplican filtros globales de EF Core. Las escrituras tambien comprueban que el EmpresaId coincida con el contexto autenticado. Las relaciones entre facturas, clientes, productos, detalles y comprobantes utilizan claves compuestas que incluyen EmpresaId para impedir referencias cruzadas aun cuando exista un error de aplicacion.
+
+Los administradores de plataforma deben usar operaciones administrativas explicitas y auditadas; no se desactivan los filtros globales para las pantallas normales.
+
+## Seguridad
+- Identity, contrasenas robustas, bloqueo temporal y confirmacion de correo.
+- Roles globales reservados para administracion de plataforma.
+- Roles de empresa separados: Administrador, Contador, Facturador, Consulta y Auditor.
+- Cookies HttpOnly/Secure/SameSite, HTTPS, HSTS y cabeceras defensivas.
+- Las cadenas de conexion y certificados se configuran fuera del repositorio.
+- Los documentos fiscales emitidos deben conservar su integridad e historial.
+
+La aplicacion todavia requiere MFA, flujos de inicio y recuperacion de sesion, selector de empresa, aprovisionamiento seguro, auditoria funcional y pruebas de aislamiento antes de produccion.
+
+## Base de datos
+SQL Server es la fuente transaccional. El modelo usa DECIMAL para dinero, indices unicos compuestos, restricciones CHECK, claves foraneas restrictivas y RowVersion en facturas. La numeracion fiscal concurrente y las migraciones versionadas siguen pendientes.
 
 ## Configuracion local
-Desde la raiz del repositorio:
+Requisitos: .NET 11 SDK y SQL Server.
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 11.0.0
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=FacturacionElectronica;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=False;" --project src/FacturacionElectronica.Web/FacturacionElectronica.Web.csproj
-```
-
-Ajusta el servidor a tu instalacion. No agregues contrasenas, certificados ni cadenas de conexion reales al repositorio.
-
-Cuando se agregue la primera migracion:
-
-```powershell
-dotnet ef database update --project src/FacturacionElectronica.Infrastructure/FacturacionElectronica.Infrastructure.csproj --startup-project src/FacturacionElectronica.Web/FacturacionElectronica.Web.csproj
+dotnet restore FacturacionElectronica.sln
+dotnet build FacturacionElectronica.sln --configuration Release
 dotnet run --project src/FacturacionElectronica.Web/FacturacionElectronica.Web.csproj
 ```
 
-La aplicacion requiere `ConnectionStrings:DefaultConnection`; si falta, se detendra con un error explicito.
+Cambia el servidor segun tu instalacion. Nunca subas cadenas de conexion, contrasenas o certificados a Git.
 
-## Seguridad
-Identity se configura con contrasenas de 14 caracteres, bloqueo temporal, email confirmado y cookies seguras. Los roles iniciales son SuperAdministrador, AdministradorEmpresa, Contador, Facturador, Consulta y Auditor.
-
-Cada operacion de negocio debera validar en servidor los permisos del usuario y la empresa propietaria del recurso. Los certificados fiscales y secretos se guardaran fuera del repositorio. Las facturas emitidas seran inmutables; las correcciones se realizaran mediante los documentos fiscales permitidos.
-
-Consulta [docs/arquitectura.md](docs/arquitectura.md), [docs/seguridad.md](docs/seguridad.md), [docs/base-de-datos.md](docs/base-de-datos.md) y [docs/facturacion-electronica-rd.md](docs/facturacion-electronica-rd.md).
-
-## Documentacion oficial
-La DGII publica descripciones tecnicas, formatos XML, XSD por tipo de e-CF, acuses, aprobaciones comerciales y anulaciones en su [portal oficial de documentacion e-CF](https://dgii.gov.do/cicloContribuyente/facturacion/comprobantesFiscalesElectronicosE-CF/Paginas/documentacionSobreE-CF.aspx).
-
-**No utilizar en produccion** hasta completar las pruebas, la integracion con servicios oficiales y el proceso de autorizacion/certificacion aplicable.
+## Documentacion DGII
+La implementacion fiscal debe utilizar las especificaciones, XML, XSD y servicios publicados por la [DGII](https://dgii.gov.do/cicloContribuyente/facturacion/comprobantesFiscalesElectronicosE-CF/Paginas/documentacionSobreE-CF.aspx). El software no concede por si mismo autorizacion para emitir e-CF.
