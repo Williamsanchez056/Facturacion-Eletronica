@@ -1,0 +1,33 @@
+@inject NavigationManager Navigation
+<section class="module-page">
+    <div class="module-page-heading">
+        <div>
+            <span class="eyebrow">MODULO DEL SISTEMA</span>
+            <h1>@Title</h1>
+            <p>@Description</p>
+        </div>
+        <span class="module-status">En desarrollo</span>
+    </div>
+
+    <article class="module-placeholder-card">
+        <div class="module-placeholder-icon">@Icon</div>
+        <h2>Estamos preparando este modulo</h2>
+        <p>
+            Esta seccion ya esta disponible en la navegacion, pero sus operaciones
+            todavia no estan habilitadas. Los datos reales se mostraran cuando
+            completemos el modulo y su conexion con SQL Server.
+        </p>
+        <a class="primary-link" href="/">Volver al panel principal</a>
+    </article>
+</section>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Description { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Icon { get; set; } = "▦";
+}
