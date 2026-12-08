@@ -42,15 +42,32 @@ public sealed class UsuarioClaimsPrincipalFactory(
 
         selectedMembership ??= memberships.FirstOrDefault();
 
-        if (selectedMembership is not null)
+        if (selectedMembership is null)
         {
-            identity.AddClaim(new Claim(
-                ClaimsSistema.EmpresaId,
-                selectedMembership.EmpresaId.ToString()));
+            return identity;
+        }
 
-            identity.AddClaim(new Claim(
-                ClaimsSistema.RolEmpresa,
-                selectedMembership.Rol.ToString()));
+        identity.AddClaim(new Claim(
+            ClaimsSistema.EmpresaId,
+            selectedMembership.EmpresaId.ToString()));
+
+        identity.AddClaim(new Claim(
+            ClaimsSistema.RolEmpresa,
+            selectedMembership.Rol.ToString()));
+
+        var roleName = selectedMembership.Rol switch
+        {
+            RolEmpresa.Administrador => RolesSistema.AdministradorEmpresa,
+            RolEmpresa.Contador => RolesSistema.Contador,
+            RolEmpresa.Facturador => RolesSistema.Facturador,
+            RolEmpresa.Consulta => RolesSistema.Consulta,
+            RolEmpresa.Auditor => RolesSistema.Auditor,
+            _ => null
+        };
+
+        if (!string.IsNullOrWhiteSpace(roleName))
+        {
+            identity.AddClaim(new Claim(ClaimTypes.Role, roleName));
         }
 
         return identity;

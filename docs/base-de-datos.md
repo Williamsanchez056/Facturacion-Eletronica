@@ -1,44 +1,41 @@
-# Modelo de datos SQL Server
+# Modelo SQL Server multiempresa
 
-## Criterios
-- SQL Server es la fuente transaccional principal.
-- EF Core 11 gestiona el modelo y las migraciones.
-- Las claves primarias usan Guid; identificadores fiscales se guardan como texto para preservar ceros iniciales.
-- Los importes usan DECIMAL, nunca FLOAT/REAL.
-- RowVersion detecta actualizaciones concurrentes de facturas.
-- Las relaciones fiscales usan restricciones y no se borran en cascada.
-- Toda consulta de negocio se limita a la empresa autorizada.
-
-## Entidades iniciales
+## Entidades base
 | Tabla | Uso |
 | --- | --- |
-| Empresas | Razon social, RNC, moneda y estado. |
-| AspNetUsers / AspNetRoles | Identidad y roles de usuarios. |
-| Clientes | Compradores asociados a una empresa. |
-| Productos | Catalogo de bienes/servicios y tasa ITBIS configurada. |
-| Facturas | Cabecera, cliente, fechas, estado y totales. |
-| DetallesFactura | Descripcion historica, cantidad, precio e impuestos por linea. |
-| ComprobantesElectronicos | Numero e-CF, tipo, estado, seguimiento y hash del documento. |
+| Empresas | Razon social, RNC, plan y estado del tenant. |
+| AspNetUsers / AspNetRoles | Cuentas y roles globales de plataforma. |
+| UsuariosEmpresas | Membresia, rol y estado de cada usuario en cada tenant. |
+| Sucursales | Sucursales propias de una empresa. |
+| SuscripcionesEmpresas | Historial de plan y limites SaaS. |
+| Clientes | Clientes propios de una empresa. |
+| Productos | Catalogo de bienes y servicios por empresa. |
+| Facturas | Cabecera y totales. |
+| DetallesFactura | Lineas con empresa, cantidad, importes e impuestos. |
+| ComprobantesElectronicos | Numero e-CF, estado, seguimiento y hash. |
 
-## Indices y restricciones previstos
-- Empresas.Rnc: UNIQUE.
-- Clientes(EmpresaId, Identificacion): UNIQUE.
-- Productos(EmpresaId, Codigo): UNIQUE.
-- Facturas(EmpresaId, NumeroInterno): UNIQUE.
-- ComprobantesElectronicos(EmpresaId, NumeroEcf): UNIQUE.
-- FK hacia Empresa, Cliente y Factura con DELETE RESTRICT.
-- Validar cantidades mayores que cero, tasas dentro del catalogo fiscal y totales recalculados en servidor.
+## Indices y restricciones
+- `Empresas.Rnc` es unico.
+- `Clientes(EmpresaId, Identificacion)` es unico.
+- `Productos(EmpresaId, Codigo)` es unico.
+- `Facturas(EmpresaId, NumeroInterno)` es unico.
+- `ComprobantesElectronicos(EmpresaId, NumeroEcf)` es unico.
+- `UsuariosEmpresas(EmpresaId, UsuarioId)` es unico.
+- `Sucursales(EmpresaId, Codigo)` es unico.
+- Un indice filtrado permite una sola sucursal principal por empresa.
+- Restricciones CHECK limitan cantidades y valores no negativos.
 
-## Tipos numericos
-- Precio de catalogo y precio unitario: DECIMAL(18,4).
-- Cantidad: DECIMAL(18,4).
+## Claves compuestas multi-tenant
+Clientes, Productos y Facturas exponen claves alternativas `(EmpresaId, Id)`. Las facturas referencian clientes con `(EmpresaId, ClienteId)`; los detalles referencian factura y producto incluyendo EmpresaId; los comprobantes referencian la factura tambien con EmpresaId. La base de datos rechaza referencias cruzadas entre tenants aun si un error de servicio intentara construirlas.
+
+## Precisions
+- Precio unitario y cantidad: DECIMAL(18,4).
 - Tasas: DECIMAL(9,4).
-- Totales monetarios: DECIMAL(18,2), aplicando reglas de redondeo DGII.
+- Importes monetarios: DECIMAL(18,2).
+- RowVersion en Facturas para concurrencia optimista.
 
-La precision definitiva y el redondeo por linea/documento deben ajustarse al formato e-CF y a las reglas fiscales vigentes.
+## Seguridad
+Los filtros EF Core evitan lecturas accidentales entre empresas y el contexto valida escrituras. Los administradores de plataforma solo acceden a datos globales mediante servicios dedicados. Evaluar RLS de SQL Server para una barrera adicional en la base de datos.
 
-## Secuencias y concurrencia
-La numeracion e-CF no se calcula con MAX()+1. Se implementara una tabla de secuencias con clave por empresa/tipo, bloqueo transaccional y restriccion UNIQUE. El envio a DGII usara clave de idempotencia y persistira la respuesta antes de permitir reintentos.
-
-## Inmutabilidad fiscal
-Los documentos emitidos no se editan ni eliminan. Se conservan datos originales, XML firmado, hash, respuestas y marcas de tiempo. La correccion se realiza con el documento fiscal permitido, por ejemplo nota de credito/debito.
+## Pendiente
+Migracion EF versionada, secuencias fiscales con bloqueo transaccional, auditoria de cambios, politicas de retencion, backup cifrado y pruebas de restauracion.

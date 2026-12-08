@@ -1,37 +1,35 @@
-# Seguridad
+# Seguridad y aislamiento multiempresa
 
-## Identidad
-La aplicacion usa ASP.NET Core Identity con claves Guid, roles y proveedores de token. La configuracion inicial exige contrasenas de 14 caracteres, cinco caracteres unicos, mayuscula, minuscula, digito y caracter no alfanumerico. Las cuentas se bloquean temporalmente despues de cinco intentos fallidos y requieren email confirmado.
+## Identidad y membresias
+ASP.NET Core Identity autentica usuarios. La tabla `UsuariosEmpresas` asocia una cuenta con una o varias empresas y asigna un rol independiente en cada membresia. Los roles globales se reservan para operaciones de plataforma; los permisos empresariales no se comparten entre companias.
 
-Antes de produccion se debe implementar y probar confirmacion de email, restablecimiento de contrasena, autenticacion multifactor, recuperacion MFA y revocacion de sesiones. Los roles no deben asignarse desde el navegador.
+El claim `empresa_id` se genera en el servidor leyendo una membresia activa del usuario. No se debe aceptar el identificador del tenant desde formularios, query strings, cabeceras personalizadas del cliente ni parametros de ruta como autoridad.
 
-## Autorizacion
-Roles iniciales: SuperAdministrador, AdministradorEmpresa, Contador, Facturador, Consulta y Auditor. Las politicas se evalúan en servidor. Cada caso de uso debe comprobar el permiso y la empresa propietaria del recurso. Conocer un GUID o una URL no concede acceso.
+## Defensa en profundidad
+1. **Identidad autenticada:** el principal debe provenir del mecanismo de autenticacion del servidor.
+2. **Tenant actual:** `ICurrentTenant` extrae el claim firmado `empresa_id` del estado de autenticacion de Blazor.
+3. **Filtros globales:** Empresas, Sucursales, UsuariosEmpresas, Suscripciones, Clientes, Productos, Facturas, DetallesFactura y ComprobantesElectronicos devuelven solo registros del tenant actual. Cuando no hay empresa seleccionada, el filtro no devuelve filas.
+4. **Validacion de escritura:** `ApplicationDbContext` rechaza altas, cambios o eliminaciones cuyo EmpresaId no coincide con el tenant autenticado.
+5. **Integridad relacional:** factura/cliente, detalle/factura, detalle/producto y comprobante/factura usan claves compuestas que incorporan EmpresaId.
+6. **No hay bypass en pantallas:** `IgnoreQueryFilters` se limita a servicios de plataforma/membresias especialmente autorizados, no a consultas ordinarias.
 
-## Aislamiento de empresas
-Los datos comerciales incluyen EmpresaId. Antes de habilitar CRUD se debe implementar un contexto de empresa confiable derivado de la identidad autenticada, aplicar filtros obligatorios en repositorios/consultas y comprobar la empresa en cada comando. No se debe aceptar EmpresaId como autoridad si viene directamente de un formulario o query string.
+## Roles por empresa
+- Administrador: administra la configuracion y los miembros de su empresa.
+- Contador: consulta documentacion fiscal, pagos y reportes.
+- Facturador: prepara y emite documentos dentro de las autorizaciones concedidas.
+- Consulta: lectura limitada.
+- Auditor: lectura de trazabilidad y reportes permitidos.
 
-## Proteccion HTTP
-- Cookies HttpOnly, Secure y SameSite=Lax, con prefijo __Host- y ruta raiz.
-- HTTPS y HSTS fuera de desarrollo.
-- Antiforgery de ASP.NET Core.
-- Cabeceras X-Content-Type-Options, X-Frame-Options, Referrer-Policy y Permissions-Policy.
-- Limites de peticiones en login, recuperacion y envio a DGII.
-- Validacion de entradas, salida codificada y consultas parametrizadas.
-- Mensajes de error sin trazas, secretos o datos fiscales en produccion.
+Las autorizaciones en pagina no sustituyen las comprobaciones del servicio/caso de uso. Cada operacion debe validar permiso, tenant y propiedad de cada recurso relacionado.
 
-## Secretos y certificados
-Cadenas de conexion, contrasenas, tokens y certificados no se almacenan en Git. En desarrollo se usan User Secrets; en produccion, un gestor de secretos y almacenamiento cifrado con permisos minimos. La clave privada del certificado fiscal no se exporta ni registra en logs. Se controla acceso, vigencia, rotacion y revocacion.
+## Proteccion de cuenta y transporte
+Identity exige contrasenas robustas, confirma correo y aplica bloqueo tras intentos fallidos. Las cookies son HttpOnly, Secure, SameSite=Lax y tienen nombre con prefijo __Host-. Se habilitan HTTPS, HSTS fuera de desarrollo y cabeceras defensivas. MFA y los flujos de recuperacion segura se deben completar antes de produccion.
 
-## Auditoria
-Registrar usuario, empresa, fecha UTC, accion, recurso, resultado y correlacion. No incluir contrasenas, tokens, claves privadas ni XML con datos personales en logs ordinarios. Los eventos fiscales deben ser append-only.
+## Riesgos pendientes
+- El selector de empresa debe comprobar membresia activa antes de cambiar el claim.
+- El aprovisionamiento de una empresa y del primer administrador debe ser un flujo transaccional restringido.
+- Debe existir auditoria append-only para cambios de miembros, roles y documentos fiscales.
+- Se necesitan pruebas automatizadas negativas: usuario de A no lee, modifica, elimina ni relaciona filas de B.
+- Para despliegues regulados/alta criticidad se debe evaluar SQL Server Row-Level Security como segunda barrera en la base de datos.
 
-## Operacion segura
-- SQL Server con usuario de aplicacion de privilegios minimos.
-- Cifrado de conexiones y respaldos.
-- Backups y pruebas de restauracion.
-- Migraciones revisadas y aplicadas de forma controlada.
-- Escaneo de dependencias y pruebas de autorizacion/aislamiento.
-- Alertas por intentos de acceso, fallos de integracion y operaciones fiscales anormales.
-
-La configuracion inicial no equivale a una auditoria de seguridad. No declarar el sistema listo para produccion sin completar estas tareas.
+No afirmar que el sistema es invulnerable ni desplegarlo a produccion sin pruebas de seguridad, revisiones de configuracion y restauracion de respaldos.
