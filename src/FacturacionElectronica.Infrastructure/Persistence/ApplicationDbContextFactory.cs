@@ -15,7 +15,7 @@ public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Ap
             "FacturacionElectronica.Web");
 
         var configuration = new ConfigurationBuilder()
-            .AddUserSecrets("FacturacionElectronica-Web-Local", optional: true)
+            .AddUserSecrets(typeof(ApplicationDbContextFactory).Assembly, optional: true)
             .AddEnvironmentVariables()
             .Build();
 
