@@ -1,0 +1,68 @@
+@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">FE</div>
+            <div>
+                <strong>FacturaPro</strong>
+                <span>GESTION FISCAL</span>
+            </div>
+        </div>
+
+        <nav class="navigation" aria-label="Navegacion principal">
+            <span class="nav-caption">GENERAL</span>
+            <a class="nav-link active" href="/">
+                <span class="nav-icon">▦</span>
+                <span>Panel principal</span>
+            </a>
+            <a class="nav-link" href="/facturas">
+                <span class="nav-icon">▤</span>
+                <span>Facturacion</span>
+            </a>
+            <a class="nav-link" href="/clientes">
+                <span class="nav-icon">♧</span>
+                <span>Clientes</span>
+            </a>
+            <a class="nav-link" href="/productos">
+                <span class="nav-icon">▣</span>
+                <span>Productos</span>
+            </a>
+
+            <span class="nav-caption nav-caption-spaced">ADMINISTRACION</span>
+            <a class="nav-link" href="/comprobantes">
+                <span class="nav-icon">⌁</span>
+                <span>Comprobantes e-CF</span>
+            </a>
+            <a class="nav-link" href="/reportes">
+                <span class="nav-icon">▥</span>
+                <span>Reportes</span>
+            </a>
+            <a class="nav-link" href="/configuracion">
+                <span class="nav-icon">⚙</span>
+                <span>Configuracion</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span>Entorno de desarrollo</span>
+        </div>
+    </aside>
+
+    <div class="main-column">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">PLATAFORMA DE FACTURACION</span>
+                <strong>Centro de operaciones</strong>
+            </div>
+            <div class="topbar-user">
+                <span class="avatar">U</span>
+                <span>Usuario</span>
+            </div>
+        </header>
+        <main class="page-content">
+            @Body
+        </main>
+    </div>
+</div>
