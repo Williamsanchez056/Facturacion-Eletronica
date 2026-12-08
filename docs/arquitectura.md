@@ -30,6 +30,7 @@ Esta calculadora cubre aritmetica de borradores, no la clasificacion fiscal de p
 
 ## Acceso a datos
 - `ICurrentTenant` expone el tenant resuelto en el circuito de Blazor.
+- El servicio de tenant escucha los cambios de estado de autenticacion para refrescar el contexto cuando cambia la sesion.
 - `ApplicationDbContext` aplica filtros globales parametrizados por tenant.
 - El contexto valida escrituras a entidades con `EmpresaId`.
 - Claves alternativas compuestas permiten crear FK que incluyen el tenant y bloquean relaciones cruzadas.
@@ -45,4 +46,4 @@ Esta calculadora cubre aritmetica de borradores, no la clasificacion fiscal de p
 7. Los cambios fiscales se guardan en transacciones y con trazabilidad.
 
 ## Limites actuales
-Esta rama implementa el modelo de membresias, el contexto de tenant, los filtros, los guardas de escritura y la calculadora aritmetica de facturas en borrador. Todavia faltan selector de empresa, altas/invitaciones, MFA, migracion inicial, servicios CRUD, secuencias fiscales transaccionales, auditoria funcional, pruebas automatizadas de aislamiento e integracion DGII.
+Esta rama implementa el modelo de membresias, el contexto de tenant, los filtros, los guardas de escritura, la actualizacion del contexto al cambiar la autenticacion y la calculadora aritmetica de facturas en borrador. Todavia faltan selector de empresa, altas/invitaciones, MFA, migracion inicial, servicios CRUD, secuencias fiscales transaccionales, auditoria funcional, pruebas automatizadas de aislamiento e integracion DGII.
