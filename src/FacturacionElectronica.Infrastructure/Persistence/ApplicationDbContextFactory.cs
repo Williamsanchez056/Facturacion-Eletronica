@@ -15,11 +15,12 @@ public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Ap
             "FacturacionElectronica.Web");
 
         var configuration = new ConfigurationBuilder()
-            .AddUserSecrets("FacturacionElectronica-Web-Local", optional: true)
-            .AddEnvironmentVariables()
+            .AddUserSecrets(typeof(ApplicationDbContextFactory).Assembly, optional: true)
             .Build();
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var connectionString =
+            Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+            ?? configuration.GetConnectionString("DefaultConnection");
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
