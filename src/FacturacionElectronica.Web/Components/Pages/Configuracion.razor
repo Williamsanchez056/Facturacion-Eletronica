@@ -1,0 +1,74 @@
+@page "/configuracion"
+@attribute [AllowAnonymous]
+<PageTitle>Configuracion | FacturaPro</PageTitle>
+
+<section class="module-page">
+    <div class="module-page-heading">
+        <div>
+            <span class="eyebrow">ADMINISTRACION DEL SISTEMA</span>
+            <h1>Configuracion</h1>
+            <p>Consulta las areas de configuracion de la plataforma y el estado de su implementacion.</p>
+        </div>
+        <span class="module-status">Configuracion inicial</span>
+    </div>
+
+    <div class="settings-grid">
+        <article class="settings-card">
+            <div class="settings-card-icon">⌂</div>
+            <div>
+                <h2>Datos de la empresa</h2>
+                <p>Razon social, RNC, nombre comercial y datos de contacto.</p>
+                <span class="settings-state">Pendiente de configurar</span>
+            </div>
+        </article>
+        <article class="settings-card">
+            <div class="settings-card-icon">▤</div>
+            <div>
+                <h2>Facturacion e impuestos</h2>
+                <p>Moneda, impuestos y preferencias generales de facturacion.</p>
+                <span class="settings-state">Modulo en desarrollo</span>
+            </div>
+        </article>
+        <article class="settings-card">
+            <div class="settings-card-icon">⌁</div>
+            <div>
+                <h2>Comprobantes electronicos</h2>
+                <p>Parametros de e-CF, ambiente de pruebas y conexion con la DGII.</p>
+                <span class="settings-state">Integracion pendiente</span>
+            </div>
+        </article>
+        <article class="settings-card">
+            <div class="settings-card-icon">♙</div>
+            <div>
+                <h2>Usuarios y permisos</h2>
+                <p>Roles, membresias y permisos asignados por empresa.</p>
+                <span class="settings-state">Modulo en desarrollo</span>
+            </div>
+        </article>
+        <article class="settings-card">
+            <div class="settings-card-icon">♧</div>
+            <div>
+                <h2>Sucursales</h2>
+                <p>Administracion de sucursales y sus datos operativos.</p>
+                <span class="settings-state">Modulo en desarrollo</span>
+            </div>
+        </article>
+        <article class="settings-card">
+            <div class="settings-card-icon">⚿</div>
+            <div>
+                <h2>Seguridad</h2>
+                <p>Politicas de acceso, sesiones y autenticacion multifactor.</p>
+                <span class="settings-state">Endurecimiento pendiente</span>
+            </div>
+        </article>
+    </div>
+
+    <div class="settings-notice">
+        <strong>Importante</strong>
+        <p>
+            Esta pantalla es informativa. Todavia no permite modificar datos fiscales,
+            credenciales ni certificados. Esos cambios se habilitaran cuando esten
+            implementados los permisos y la auditoria correspondientes.
+        </p>
+    </div>
+</section>
