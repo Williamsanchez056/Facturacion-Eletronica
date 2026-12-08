@@ -88,6 +88,11 @@ public sealed class ApplicationDbContext(
                 continue;
             }
 
+            if (currentTenant.EsAdministradorPlataforma)
+            {
+                continue;
+            }
+
             if (!currentTenant.EstaInicializado ||
                 currentTenant.EmpresaId is not Guid empresaActual)
             {

@@ -47,6 +47,10 @@ builder.Services.AddIdentity<UsuarioSistema, RolSistema>(options =>
 .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<UsuarioSistema>, UsuarioClaimsPrincipalFactory>();
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(5);
+});
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
