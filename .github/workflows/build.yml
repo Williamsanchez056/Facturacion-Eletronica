@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Restore, build and validate EF model
+    name: Restore, build, test and validate EF model
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,6 +29,9 @@ jobs:
 
       - name: Build
         run: dotnet build FacturacionElectronica.sln --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test FacturacionElectronica.sln --configuration Release --no-build
 
       - name: Install EF Core tools
         run: dotnet tool install --global dotnet-ef --version 11.0.0

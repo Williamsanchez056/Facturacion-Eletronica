@@ -11,13 +11,28 @@ Plataforma SaaS de facturacion electronica para Republica Dominicana, construida
 - Entity Framework Core 11 y SQL Server.
 - ASP.NET Core Identity con membresias por empresa.
 - Filtros globales multi-tenant, validacion de escritura y claves foraneas compuestas.
+- xUnit v3 para pruebas automatizadas del dominio.
 
 ## Arquitectura
-- `src/FacturacionElectronica.Domain`: entidades, estados y reglas.
+- `src/FacturacionElectronica.Domain`: entidades, estados y reglas de negocio.
 - `src/FacturacionElectronica.Application`: contratos y abstracciones.
 - `src/FacturacionElectronica.Infrastructure`: Identity, EF Core y SQL Server.
 - `src/FacturacionElectronica.Web`: interfaz Blazor y composicion de dependencias.
+- `tests/`: pruebas automatizadas.
 - `docs/`: decisiones tecnicas, seguridad, datos y DGII.
+
+## Calculo de facturas
+El dominio incluye una calculadora para facturas en borrador. Calcula el subtotal de cada linea, aplica el descuento monetario, obtiene la base imponible, calcula el ITBIS usando la tasa recibida y suma los totales. Los importes monetarios se redondean a dos decimales por linea con `MidpointRounding.AwayFromZero`.
+
+La calculadora valida descripciones, cantidades, precios, descuentos y tasas fuera del rango configurado. Tambien impide recalcular una factura que ya no esta en borrador. La tasa fiscal no se fija en esta clase: debe venir de la configuracion/regla fiscal aplicable.
+
+Esta logica aritmetica no cubre por si sola exenciones, retenciones, percepciones, reglas particulares de notas de credito/debito ni validaciones oficiales del XML e-CF. Esas reglas deben implementarse y probarse por separado segun la documentacion vigente de la DGII.
+
+Para ejecutar las pruebas:
+
+```powershell
+dotnet test FacturacionElectronica.sln --configuration Release
+```
 
 ## Multiempresa SaaS
 Una misma cuenta puede tener membresias en empresas distintas. El rol se asigna por membresia, no como permiso global. Al autenticarse, la aplicacion incorpora al principal un identificador de empresa seleccionado desde la tabla de membresias activas.
