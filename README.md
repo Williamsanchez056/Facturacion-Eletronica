@@ -1,12 +1,13 @@
 # Facturacion Electronica
 
-Sistema de facturacion electronica para Republica Dominicana, construido con .NET 11, Blazor Web App y SQL Server.
+Sistema de facturacion electronica para Republica Dominicana, construido con .NET 11, Blazor Web App, BlazorBootstrap y SQL Server.
 
 > **Estado:** estructura inicial en construccion. Esta version aun no emite e-CF ni esta certificada/autorizada por la DGII.
 
 ## Tecnologia
 - .NET 11 y ASP.NET Core.
 - Blazor Web App con Interactive Server.
+- BlazorBootstrap 4.1.0.
 - Entity Framework Core 11 y Microsoft SQL Server.
 - ASP.NET Core Identity con roles y cookies protegidas.
 - XML validado contra los XSD vigentes de la DGII.
@@ -31,6 +32,8 @@ Desde la raiz del repositorio:
 ```powershell
 dotnet tool install --global dotnet-ef --version 11.0.0
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=FacturacionElectronica;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=False;" --project src/FacturacionElectronica.Web/FacturacionElectronica.Web.csproj
+dotnet restore FacturacionElectronica.sln
+dotnet build FacturacionElectronica.sln --configuration Release
 ```
 
 Ajusta el servidor a tu instalacion. No agregues contrasenas, certificados ni cadenas de conexion reales al repositorio.
@@ -54,4 +57,4 @@ Consulta [docs/arquitectura.md](docs/arquitectura.md), [docs/seguridad.md](docs/
 ## Documentacion oficial
 La DGII publica descripciones tecnicas, formatos XML, XSD por tipo de e-CF, acuses, aprobaciones comerciales y anulaciones en su [portal oficial de documentacion e-CF](https://dgii.gov.do/cicloContribuyente/facturacion/comprobantesFiscalesElectronicosE-CF/Paginas/documentacionSobreE-CF.aspx).
 
-**No utilizar en produccion** hasta completar las pruebas, la integracion con servicios oficiales y el proceso de autorizacion/certificacion aplicable.
+**No utilizar en produccion** hasta completar pruebas, integracion con servicios oficiales y el proceso de autorizacion/certificacion aplicable.
