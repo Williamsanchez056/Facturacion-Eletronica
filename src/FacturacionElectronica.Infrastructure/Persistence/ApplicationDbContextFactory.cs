@@ -15,8 +15,6 @@ public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Ap
             "FacturacionElectronica.Web");
 
         var configuration = new ConfigurationBuilder()
-            .SetBasePath(Directory.Exists(webProjectPath) ? webProjectPath : Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json", optional: true)
             .AddUserSecrets("FacturacionElectronica-Web-Local", optional: true)
             .AddEnvironmentVariables()
             .Build();
