@@ -1,0 +1,62 @@
+@page "/"
+@attribute [AllowAnonymous]
+<PageTitle>Panel principal | FacturaPro</PageTitle>
+
+<section class="welcome-section">
+    <div>
+        <span class="eyebrow">RESUMEN GENERAL</span>
+        <h1>Panel principal</h1>
+        <p>Administra la operacion fiscal de tu empresa desde un solo lugar.</p>
+    </div>
+    <span class="environment-pill"><span class="status-dot"></span> Configuracion inicial</span>
+</section>
+
+<section class="metrics-grid" aria-label="Indicadores principales">
+    <article class="metric-card">
+        <span class="metric-label">Facturas emitidas</span>
+        <strong>—</strong>
+        <span class="metric-note">Pendiente de conectar datos</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Ventas del periodo</span>
+        <strong>—</strong>
+        <span class="metric-note">Pendiente de conectar datos</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Comprobantes e-CF</span>
+        <strong>—</strong>
+        <span class="metric-note">Integracion DGII pendiente</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Clientes registrados</span>
+        <strong>—</strong>
+        <span class="metric-note">Modulo en construccion</span>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel-card">
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">ACTIVIDAD</span>
+                <h2>Actividad reciente</h2>
+            </div>
+            <span class="subtle-tag">Sin datos</span>
+        </div>
+        <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <strong>Aun no hay movimientos</strong>
+            <p>Cuando se conecten los modulos de facturacion, aqui apareceran las operaciones recientes.</p>
+        </div>
+    </article>
+    <article class="panel-card">
+        <span class="eyebrow">ESTADO DEL PROYECTO</span>
+        <h2>Preparacion del sistema</h2>
+        <ul class="check-list">
+            <li><span class="check pending">1</span><span><strong>Base tecnica</strong><small>En construccion</small></span></li>
+            <li><span class="check pending">2</span><span><strong>Seguridad y usuarios</strong><small>Configuracion inicial</small></span></li>
+            <li><span class="check pending">3</span><span><strong>Facturacion</strong><small>Pendiente</small></span></li>
+            <li><span class="check pending">4</span><span><strong>Integracion DGII</strong><small>Pendiente de certificacion</small></span></li>
+        </ul>
+    </article>
+</section>
