@@ -1,3 +1,5 @@
+using FacturacionElectronica.Domain.Enums;
+
 namespace FacturacionElectronica.Domain.Entities;
 
 public sealed class Empresa
@@ -9,6 +11,8 @@ public sealed class Empresa
     public string CodigoMoneda { get; set; } = "DOP";
     public string? Correo { get; set; }
     public string? Telefono { get; set; }
-    public bool Activa { get; set; } = true;
+    public EstadoEmpresa Estado { get; set; } = EstadoEmpresa.Provisionando;
+    public PlanEmpresa Plan { get; set; } = PlanEmpresa.Prueba;
     public DateTimeOffset CreadaUtc { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? FinPruebaUtc { get; set; }
 }
